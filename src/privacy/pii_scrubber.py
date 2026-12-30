@@ -5,7 +5,6 @@ from dataclasses import dataclass
 
 @dataclass
 class RedactionResult:
-    original_text: str
     scrubbed_text: str
     redaction_count: int
 
@@ -22,7 +21,8 @@ class PIIScrubber:
         ),
 
         "BANK_ACCOUNT": re.compile(
-            r"\b(?:account|a/c)\s*(?:number|no\.?)?\s*[:#-]?\s*\d{9,18}\b",
+            r"\b(?:account|a/c)\s*(?:number|no\.?)?\s*"
+            r"(?:is\s+|[:#-]\s*)?\d{9,18}\b",
             re.IGNORECASE
         ),
 
@@ -54,14 +54,10 @@ class PIIScrubber:
         ]
 
         for category in priority:
-
-            pattern = self.PATTERNS[category]
-
-            scrubbed_text, count = pattern.subn(
+            scrubbed_text, count = self.PATTERNS[category].subn(
                 f"<{category}>",
                 scrubbed_text
             )
-
             total_redactions += count
 
         scrubbed_text, otp_count = self.OTP_PATTERN.subn(
@@ -72,7 +68,6 @@ class PIIScrubber:
         total_redactions += otp_count
 
         return RedactionResult(
-            original_text=text,
             scrubbed_text=scrubbed_text,
             redaction_count=total_redactions
         )

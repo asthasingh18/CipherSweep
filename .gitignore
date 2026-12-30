@@ -1,3 +1,4 @@
+@'
 # Python
 __pycache__/
 *.py[cod]
@@ -10,6 +11,7 @@ venv/
 # Sensitive user data
 data/*
 !data/sample/
+data/sample/*
 !data/sample/.gitkeep
 
 # Logs and databases
@@ -21,3 +23,4 @@ logs/*
 # IDE
 .vscode/
 .idea/
+'@ | Set-Content .gitignore
