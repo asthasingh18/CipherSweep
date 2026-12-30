@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment
+.env
+
+# Sensitive user data
+data/*
+!data/sample/
+!data/sample/.gitkeep
+
+# Logs and databases
+logs/*
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
