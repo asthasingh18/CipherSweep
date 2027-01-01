@@ -16,6 +16,7 @@ class ClassificationPipelineError(Exception):
 
 @dataclass(frozen=True)
 class PipelineResult:
+    scrubbed_text: str
     classification: ClassificationResult
     safety_decision: SafetyDecision
     redaction_count: int
@@ -106,6 +107,7 @@ class ClassificationPipeline:
 
             # Step 4: Return advisory information only.
             return PipelineResult(
+                scrubbed_text=scrubbed_text,
                 classification=classification,
                 safety_decision=safety_decision,
                 redaction_count=privacy_result.redaction_count,
