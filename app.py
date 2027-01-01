@@ -1,7 +1,10 @@
-﻿import streamlit as st
+﻿from pathlib import Path
 
+import streamlit as st
+
+from src.audit.repository import AuditRepository
+from src.dashboard.audit_service import AuditReviewService
 from src.dashboard.review_service import ReviewService
-from src.dashboard.state import apply_decision
 
 
 st.set_page_config(
@@ -14,14 +17,24 @@ st.title("🛡️ CipherSweep")
 st.caption("Privacy-first WhatsApp cleanup with human approval")
 
 st.warning(
-    "This dashboard only records review decisions in the current session. "
-    "It does not delete, archive, or modify WhatsApp messages."
+    "Review decisions are stored in a local audit database. "
+    "This dashboard does not delete, archive, or modify WhatsApp messages."
 )
 
 
 @st.cache_resource
 def get_review_service():
     return ReviewService()
+
+
+@st.cache_resource
+def get_audit_repository():
+    return AuditRepository(Path('data') / 'audit.db')
+
+
+@st.cache_resource
+def get_audit_service():
+    return AuditReviewService(get_audit_repository())
 
 
 if "review_records" not in st.session_state:
@@ -128,24 +141,38 @@ if records:
                         "Approve recommendation",
                         key=f"approve-{record.message_id}",
                     ):
-                        st.session_state.review_records = apply_decision(
-                            st.session_state.review_records,
-                            record.message_id,
-                            "approved",
-                        )
-                        st.rerun()
+                        try:
+                            updated_records, _ = get_audit_service().record_decision(
+                                st.session_state.review_records,
+                                record.message_id,
+                                "approved",
+                            )
+                            st.session_state.review_records = updated_records
+                            st.rerun()
+                        except Exception:
+                            st.error(
+                                "The decision could not be safely recorded. "
+                                "Your review state was not changed."
+                            )
 
                 with reject_col:
                     if st.button(
                         "Reject recommendation",
                         key=f"reject-{record.message_id}",
                     ):
-                        st.session_state.review_records = apply_decision(
-                            st.session_state.review_records,
-                            record.message_id,
-                            "rejected",
-                        )
-                        st.rerun()
+                        try:
+                            updated_records, _ = get_audit_service().record_decision(
+                                st.session_state.review_records,
+                                record.message_id,
+                                "rejected",
+                            )
+                            st.session_state.review_records = updated_records
+                            st.rerun()
+                        except Exception:
+                            st.error(
+                                "The decision could not be safely recorded. "
+                                "Your review state was not changed."
+                            )
 
             elif not record.eligible_for_review:
                 st.info("Protected: human approval is unavailable.")
