@@ -1,5 +1,4 @@
-@'
-# Python
+﻿# Python
 __pycache__/
 *.py[cod]
 .venv/
@@ -23,4 +22,3 @@ logs/*
 # IDE
 .vscode/
 .idea/
-'@ | Set-Content .gitignore
